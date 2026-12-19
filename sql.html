@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-commerce Database and SQL Reports | Sample project by Ajay G.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --green:#047857; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .demo { background:#064e3b; color:#d1fae5; text-align:center; font-size:13px; padding:6px; }
+  .demo a { color:#6ee7b7; }
+  .wrap { max-width:980px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:32px; letter-spacing:-0.01em; }
+  .lead { color:var(--muted); margin:10px 0 32px; max-width:680px; }
+  h2 { font-size:20px; margin:40px 0 14px; }
+  .erd { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; }
+  .q { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:22px; overflow:hidden; }
+  .q header { padding:14px 18px; border-bottom:1px solid var(--line); }
+  .q header strong { display:block; }
+  .q header span { font-size:14px; color:var(--muted); }
+  pre { background:#0f172a; color:#e2e8f0; padding:18px; overflow-x:auto; font-family:"JetBrains Mono", monospace; font-size:13px; line-height:1.55; }
+  .k { color:#7dd3fc; } .c { color:#94a3b8; } .f { color:#fbbf24; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 18px; border-top:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); font-weight:500; background:#f8fafc; }
+  .tune { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .tune div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .tune strong { font-size:26px; display:block; }
+  .bad { color:#b91c1c; } .good { color:var(--green); }
+  ul { margin:8px 0 0 20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="demo">Sample project: schema and data for a fictional online store. <a href="index.html">Back to portfolio</a></div>
+<div class="wrap">
+  <h1>E-commerce database and reporting queries</h1>
+  <p class="lead">A MySQL 8 schema for a fictional home-goods store, normalised to third normal form, with the reports a store owner asks for most: monthly revenue, repeat customers, best sellers and low stock.</p>
+
+  <h2>Entity relationship diagram</h2>
+  <div class="erd">
+  <svg viewBox="0 0 900 330" width="100%" font-family="Inter, sans-serif" font-size="12">
+    <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+    <g stroke="#cbd5e1" fill="#fff">
+      <rect x="20" y="30" width="190" height="130" rx="8"/><rect x="350" y="30" width="190" height="150" rx="8"/>
+      <rect x="690" y="30" width="190" height="130" rx="8"/><rect x="350" y="210" width="190" height="110" rx="8"/>
+      <rect x="690" y="200" width="190" height="110" rx="8"/>
+    </g>
+    <g font-weight="700" fill="#0f172a"><text x="34" y="54">customers</text><text x="364" y="54">orders</text><text x="704" y="54">products</text><text x="364" y="234">order_items</text><text x="704" y="224">categories</text></g>
+    <g fill="#475569">
+      <text x="34" y="78">PK customer_id</text><text x="34" y="98">email (unique)</text><text x="34" y="118">full_name</text><text x="34" y="138">city, created_at</text>
+      <text x="364" y="78">PK order_id</text><text x="364" y="98">FK customer_id</text><text x="364" y="118">order_date</text><text x="364" y="138">status</text><text x="364" y="158">total_amount</text>
+      <text x="704" y="78">PK product_id</text><text x="704" y="98">FK category_id</text><text x="704" y="118">name, unit_price</text><text x="704" y="138">stock_qty</text>
+      <text x="364" y="258">PK order_id, product_id</text><text x="364" y="278">quantity</text><text x="364" y="298">unit_price (at sale)</text>
+      <text x="704" y="248">PK category_id</text><text x="704" y="268">name</text>
+    </g>
+    <g stroke="#64748b" fill="none" marker-end="url(#m)">
+      <path d="M210 95 H350"/><path d="M445 180 V210"/><path d="M690 95 C600 95 600 260 540 260"/><path d="M785 160 V200"/>
+    </g>
+    <g fill="#64748b" font-size="11"><text x="250" y="88">1 : many</text><text x="452" y="198">1 : many</text><text x="600" y="180">1 : many</text><text x="792" y="184">many : 1</text></g>
+  </svg>
+  </div>
+
+  <h2>Reporting queries</h2>
+  <div class="q">
+    <header><strong>1. Monthly revenue with month-over-month change</strong><span>Window function instead of a self-join, so it stays fast on large tables.</span></header>
+<pre><span class="k">WITH</span> monthly <span class="k">AS</span> (
+  <span class="k">SELECT</span> <span class="f">DATE_FORMAT</span>(order_date, <span class="f">'%Y-%m'</span>) <span class="k">AS</span> month,
+         <span class="f">SUM</span>(total_amount) <span class="k">AS</span> revenue
+  <span class="k">FROM</span> orders
+  <span class="k">WHERE</span> status = <span class="f">'delivered'</span>
+  <span class="k">GROUP BY</span> month
+)
+<span class="k">SELECT</span> month, revenue,
+       <span class="f">ROUND</span>(100 * (revenue - <span class="f">LAG</span>(revenue) <span class="k">OVER</span> (<span class="k">ORDER BY</span> month))
+             / <span class="f">LAG</span>(revenue) <span class="k">OVER</span> (<span class="k">ORDER BY</span> month), 1) <span class="k">AS</span> mom_pct
+<span class="k">FROM</span> monthly <span class="k">ORDER BY</span> month;</pre>
+    <table><tr><th>month</th><th>revenue</th><th>mom_pct</th></tr><tr><td>2026-01</td><td>412,380</td><td>-</td></tr><tr><td>2026-02</td><td>398,910</td><td>-3.3</td></tr><tr><td>2026-03</td><td>457,200</td><td>14.6</td></tr></table>
+  </div>
+
+  <div class="q">
+    <header><strong>2. Repeat-customer rate</strong><span>Share of customers with two or more delivered orders.</span></header>
+<pre><span class="k">SELECT</span> <span class="f">ROUND</span>(100 * <span class="f">AVG</span>(order_count &gt;= 2), 1) <span class="k">AS</span> repeat_rate_pct
+<span class="k">FROM</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> order_count
+  <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="f">'delivered'</span>
+  <span class="k">GROUP BY</span> customer_id
+) t;</pre>
+    <table><tr><th>repeat_rate_pct</th></tr><tr><td>38.4</td></tr></table>
+  </div>
+
+  <div class="q">
+    <header><strong>3. Products that will run out within 14 days</strong><span>Compares stock with the average daily sales of the last 30 days.</span></header>
+<pre><span class="k">SELECT</span> p.name, p.stock_qty,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(oi.quantity) / 30, 1) <span class="k">AS</span> avg_daily_sales,
+       <span class="f">FLOOR</span>(p.stock_qty / (<span class="f">SUM</span>(oi.quantity) / 30)) <span class="k">AS</span> days_left
+<span class="k">FROM</span> products p
+<span class="k">JOIN</span> order_items oi <span class="k">ON</span> oi.product_id = p.product_id
+<span class="k">JOIN</span> orders o <span class="k">ON</span> o.order_id = oi.order_id
+<span class="k">WHERE</span> o.order_date &gt;= <span class="f">CURDATE</span>() - <span class="k">INTERVAL</span> 30 <span class="k">DAY</span>
+<span class="k">GROUP BY</span> p.product_id
+<span class="k">HAVING</span> days_left &lt; 14
+<span class="k">ORDER BY</span> days_left;</pre>
+    <table><tr><th>name</th><th>stock_qty</th><th>avg_daily_sales</th><th>days_left</th></tr><tr><td>Cast iron skillet set</td><td>42</td><td>6.3</td><td>6</td></tr><tr><td>Linen sofa cover</td><td>58</td><td>5.1</td><td>11</td></tr></table>
+  </div>
+
+  <h2>Query tuning example</h2>
+  <div class="tune">
+    <div><span>Before: full table scan on 1.2M orders</span><strong class="bad">2.84 s</strong></div>
+    <div><span>After: composite index (status, order_date)</span><strong class="good">0.06 s</strong></div>
+  </div>
+  <ul><li><code>CREATE INDEX idx_orders_status_date ON orders (status, order_date);</code></li><li>Checked with <code>EXPLAIN ANALYZE</code>: rows examined dropped from 1.2M to about 31K.</li><li>Timings are from a local test database filled with generated data.</li></ul>
+</div>
+</body>
+</html>

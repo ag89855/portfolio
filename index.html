@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajay G. | WordPress and Data Portfolio</title>
+<meta name="description" content="Sample projects by Ajay G.: business websites, Power BI style dashboards and SQL database work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#14213d; --muted:#5b6475; --line:#e4e7ec; --accent:#0f766e; --bg:#f8fafc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 48px; }
+  .tag { display:inline-block; font-size:13px; font-weight:600; color:var(--accent); background:#ccfbf1; padding:4px 10px; border-radius:99px; margin-bottom:18px; }
+  h1 { font-size:42px; line-height:1.15; letter-spacing:-0.02em; max-width:720px; }
+  header p { margin-top:16px; font-size:18px; color:var(--muted); max-width:640px; }
+  .note { margin-top:20px; font-size:14px; color:var(--muted); border-left:3px solid var(--accent); padding-left:12px; max-width:640px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:24px; padding-bottom:64px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s; text-decoration:none; color:inherit; }
+  .card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(20,33,61,.08); }
+  .thumb { height:170px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#fff; }
+  .t1 { background:linear-gradient(135deg,#9a3412,#f59e0b); }
+  .t2 { background:linear-gradient(135deg,#1e3a8a,#0ea5e9); }
+  .t3 { background:linear-gradient(135deg,#134e4a,#10b981); }
+  .body { padding:22px; flex:1; }
+  .body h2 { font-size:19px; }
+  .body p { color:var(--muted); font-size:15px; margin-top:8px; }
+  .stack { margin-top:14px; display:flex; flex-wrap:wrap; gap:6px; }
+  .stack span { font-size:12px; background:#f1f5f9; border:1px solid var(--line); padding:3px 8px; border-radius:6px; }
+  footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">Portfolio</span>
+    <h1>Websites that are easy to run, and data you can actually read.</h1>
+    <p>I'm Ajay, a web developer from India with 3 years of experience. I build WordPress and custom business websites, Power BI dashboards and SQL databases.</p>
+    <p class="note">Most of my client work is covered by NDAs, so the projects below are sample builds made to show how I work. The businesses and data in them are fictional.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="bakery.html">
+      <div class="thumb t1">Crumb &amp; Crust</div>
+      <div class="body">
+        <h2>Bakery business website</h2>
+        <p>A responsive site for a fictional neighbourhood bakery: menu, order enquiry form, opening hours and a location section. Same structure I use for WordPress and Elementor builds.</p>
+        <div class="stack"><span>Responsive</span><span>Elementor-style layout</span><span>Contact form</span><span>On-page SEO</span></div>
+      </div>
+    </a>
+    <a class="card" href="dashboard.html">
+      <div class="thumb t2">Sales Dashboard</div>
+      <div class="body">
+        <h2>Retail sales dashboard</h2>
+        <p>A Power BI style report on 12 months of demo sales data: KPI cards, monthly trend, regional split and top products, with a region filter.</p>
+        <div class="stack"><span>Power BI layout</span><span>DAX-style measures</span><span>KPIs</span><span>Filters</span></div>
+      </div>
+    </a>
+    <a class="card" href="sql.html">
+      <div class="thumb t3">SQL Reports</div>
+      <div class="body">
+        <h2>E-commerce database and reports</h2>
+        <p>A normalised MySQL schema for an online store, with an ER diagram and commented reporting queries for revenue, repeat customers and stock.</p>
+        <div class="stack"><span>MySQL</span><span>ER diagram</span><span>Normalisation</span><span>Query tuning</span></div>
+      </div>
+    </a>
+  </div>
+</div>
+<footer><div class="wrap">Ajay G. &middot; Available for projects on Fiverr</div></footer>
+</body>
+</html>

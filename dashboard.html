@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Sales Dashboard | Sample project by Ajay G.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f3f4f6; --blue:#2563eb; --teal:#0d9488; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  .demo { background:#111827; color:#d1d5db; text-align:center; font-size:13px; padding:6px; }
+  .demo a { color:#93c5fd; }
+  .top { background:#fff; border-bottom:1px solid var(--line); padding:16px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .top h1 { font-size:20px; }
+  .top p { font-size:13px; color:var(--muted); }
+  select { padding:8px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  main { padding:24px 28px; display:grid; gap:20px; max-width:1300px; margin:0 auto; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .kpi, .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .kpi span { font-size:13px; color:var(--muted); }
+  .kpi strong { display:block; font-size:28px; margin-top:4px; }
+  .kpi em { font-style:normal; font-size:13px; font-weight:600; }
+  .up { color:#059669; } .down { color:#dc2626; }
+  .row { display:grid; grid-template-columns:2fr 1fr; gap:20px; }
+  .panel h2 { font-size:15px; margin-bottom:12px; }
+  .chart { position:relative; height:280px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  td.num, th.num { text-align:right; }
+  .bar { height:6px; background:#dbeafe; border-radius:4px; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--blue); border-radius:4px; }
+  .foot { font-size:12px; color:var(--muted); text-align:center; padding-bottom:20px; }
+  @media (max-width:900px) { .kpis { grid-template-columns:repeat(2,1fr); } .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="demo">Sample project with fictional demo data, built to show a Power BI report layout. <a href="index.html">Back to portfolio</a></div>
+<div class="top">
+  <div><h1>Retail Sales Overview</h1><p>FY 2025-26 &middot; demo company "Northwind Home Goods"</p></div>
+  <label>Region&nbsp; <select id="region"><option>All regions</option><option>North</option><option>South</option><option>East</option><option>West</option></select></label>
+</div>
+<main>
+  <div class="kpis">
+    <div class="kpi"><span>Total revenue</span><strong id="k-rev"></strong><em id="k-rev-d"></em></div>
+    <div class="kpi"><span>Orders</span><strong id="k-ord"></strong><em id="k-ord-d"></em></div>
+    <div class="kpi"><span>Average order value</span><strong id="k-aov"></strong><em id="k-aov-d"></em></div>
+    <div class="kpi"><span>Gross margin</span><strong id="k-mar"></strong><em id="k-mar-d"></em></div>
+  </div>
+  <div class="row">
+    <div class="panel"><h2>Monthly revenue vs target (&#8377; lakh)</h2><div class="chart"><canvas id="trend"></canvas></div></div>
+    <div class="panel"><h2>Revenue by category</h2><div class="chart"><canvas id="cat"></canvas></div></div>
+  </div>
+  <div class="row">
+    <div class="panel"><h2>Top products</h2><table id="prod"></table></div>
+    <div class="panel"><h2>Revenue by region (&#8377; lakh)</h2><div class="chart"><canvas id="reg"></canvas></div></div>
+  </div>
+  <p class="foot">Measures modelled on DAX: Total Revenue = SUM(Sales[Amount]) &middot; AOV = DIVIDE([Total Revenue], [Orders]) &middot; YoY % = DIVIDE([Revenue] - [Revenue PY], [Revenue PY])</p>
+</main>
+<script>
+const months = ["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const base = { North:[18,19,21,20,22,24,29,33,36,25,23,27], South:[22,23,22,24,25,26,31,35,38,28,27,30], East:[12,13,12,14,15,15,19,22,24,17,16,18], West:[20,21,23,22,24,25,30,34,37,27,26,29] };
+const share = { North:.24, South:.29, East:.17, West:.30 };
+const cats = ["Furniture","Kitchen","Decor","Lighting","Textiles"];
+const catMix = [.34,.24,.17,.14,.11];
+const products = [["Oak dining table","Furniture",.16],["Cast iron skillet set","Kitchen",.11],["Linen sofa cover","Textiles",.08],["Brass floor lamp","Lighting",.07],["Ceramic vase trio","Decor",.06],["Bamboo storage shelf","Furniture",.05]];
+const fmtL = v => "\u20B9" + v.toFixed(1) + " L";
+const C = { blue:"#2563eb", teal:"#0d9488", grey:"#cbd5e1" };
+let charts = {};
+function series(r) { return r === "All regions" ? months.map((_, i) => Object.values(base).reduce((s, a) => s + a[i], 0)) : base[r]; }
+function render() {
+  const r = document.getElementById("region").value;
+  const rev = series(r), total = rev.reduce((a, b) => a + b, 0);
+  const orders = Math.round(total * 100000 / 2350), aov = total * 100000 / orders;
+  document.getElementById("k-rev").textContent = fmtL(total);
+  document.getElementById("k-ord").textContent = orders.toLocaleString("en-IN");
+  document.getElementById("k-aov").textContent = "\u20B9" + Math.round(aov).toLocaleString("en-IN");
+  document.getElementById("k-mar").textContent = (r === "East" ? 31.8 : r === "South" ? 36.2 : 34.6) + "%";
+  const d = { "All regions":[12.4,9.1,3.0,1.2], North:[10.8,8.0,2.6,0.9], South:[14.1,10.2,3.5,1.6], East:[-2.3,-1.4,-0.9,-0.6], West:[13.6,9.8,3.4,1.4] }[r];
+  ["k-rev-d","k-ord-d","k-aov-d","k-mar-d"].forEach((id, i) => { const el = document.getElementById(id); el.textContent = (d[i] > 0 ? "\u25B2 " : "\u25BC ") + Math.abs(d[i]) + (i === 3 ? " pts" : "%") + " vs last year"; el.className = d[i] > 0 ? "up" : "down"; });
+  const target = rev.map(v => +(v * 0.95 + 1.5).toFixed(1));
+  Object.values(charts).forEach(c => c.destroy());
+  charts.trend = new Chart(document.getElementById("trend"), { type:"bar", data:{ labels:months, datasets:[{ label:"Revenue", data:rev, backgroundColor:C.blue, borderRadius:4 }, { label:"Target", data:target, type:"line", borderColor:C.teal, backgroundColor:C.teal, pointRadius:3, tension:.3 }] }, options:{ maintainAspectRatio:false, plugins:{ legend:{ position:"bottom" } }, scales:{ y:{ beginAtZero:true, grid:{ color:"#f1f5f9" } }, x:{ grid:{ display:false } } } } });
+  charts.cat = new Chart(document.getElementById("cat"), { type:"bar", data:{ labels:cats, datasets:[{ data:catMix.map(m => +(m * total).toFixed(1)), backgroundColor:C.blue, borderRadius:4 }] }, options:{ indexAxis:"y", maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ color:"#f1f5f9" } }, y:{ grid:{ display:false } } } } });
+  const regs = Object.keys(base);
+  charts.reg = new Chart(document.getElementById("reg"), { type:"bar", data:{ labels:regs, datasets:[{ data:regs.map(k => base[k].reduce((a, b) => a + b, 0)), backgroundColor:regs.map(k => r === "All regions" || r === k ? C.blue : C.grey), borderRadius:4 }] }, options:{ maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:"#f1f5f9" } }, x:{ grid:{ display:false } } } } });
+  const max = products[0][2] * total;
+  document.getElementById("prod").innerHTML = "<tr><th>Product</th><th>Category</th><th class='num'>Revenue</th></tr>" + products.map(p => { const v = p[2] * total; return `<tr><td>${p[0]}<div class="bar"><i style="width:${(v / max * 100).toFixed(0)}%"></i></div></td><td>${p[1]}</td><td class="num">${fmtL(v)}</td></tr>`; }).join("");
+}
+document.getElementById("region").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

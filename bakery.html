@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb &amp; Crust Bakery | Fresh bread and cakes daily</title>
+<meta name="description" content="Crumb & Crust is a neighbourhood bakery baking sourdough, croissants and custom cakes every morning. Order ahead or visit us.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --brown:#3b2416; --cream:#fdf6ec; --gold:#c2741f; --muted:#6f5a4b; --line:#ecdcc6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--brown); background:var(--cream); line-height:1.6; }
+  h1, h2, h3, .logo { font-family:Fraunces, Georgia, serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  .demo { background:var(--brown); color:#f5e6d3; text-align:center; font-size:13px; padding:6px; }
+  .demo a { color:#fbbf24; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+  .logo { font-size:24px; font-weight:700; }
+  nav ul { display:flex; gap:28px; list-style:none; }
+  nav a { color:var(--brown); text-decoration:none; font-weight:500; }
+  .btn { display:inline-block; background:var(--gold); color:#fff; padding:12px 22px; border-radius:8px; text-decoration:none; font-weight:600; border:0; cursor:pointer; font-size:15px; }
+  .btn.ghost { background:transparent; color:var(--brown); border:1.5px solid var(--brown); }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:48px 0 80px; }
+  .hero h1 { font-size:54px; line-height:1.05; }
+  .hero p { font-size:18px; color:var(--muted); margin:20px 0 28px; max-width:480px; }
+  .hero .actions { display:flex; gap:12px; }
+  .hero-art { aspect-ratio:1; border-radius:50% 50% 24px 24px; background:radial-gradient(circle at 35% 30%, #f6c98b 0 18%, transparent 19%), radial-gradient(circle at 68% 58%, #e3a35c 0 22%, transparent 23%), radial-gradient(circle at 30% 72%, #d48a3c 0 14%, transparent 15%), linear-gradient(160deg,#8b5a2b,#3b2416); }
+  section { padding:72px 0; }
+  .section-title { text-align:center; margin-bottom:40px; }
+  .section-title h2 { font-size:36px; }
+  .section-title p { color:var(--muted); }
+  .menu { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .item { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+  .item h3 { font-size:20px; display:flex; justify-content:space-between; }
+  .item h3 span { font-family:Inter, sans-serif; font-size:16px; color:var(--gold); }
+  .item p { color:var(--muted); font-size:15px; margin-top:6px; }
+  .strip { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; text-align:center; }
+  .features strong { display:block; font-family:Fraunces, serif; font-size:30px; color:var(--gold); }
+  .order { display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+  form { background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px; display:grid; gap:14px; }
+  label { font-size:14px; font-weight:600; }
+  input, select, textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--cream); }
+  .info p { margin-bottom:14px; color:var(--muted); }
+  .info strong { color:var(--brown); }
+  .thanks { display:none; color:#166534; font-weight:600; }
+  footer { background:var(--brown); color:#e9d8c4; padding:32px 0; font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  @media (max-width:820px) {
+    .hero, .order { grid-template-columns:1fr; }
+    .menu, .features { grid-template-columns:1fr; }
+    nav ul { display:none; }
+    .hero h1 { font-size:40px; }
+  }
+</style>
+</head>
+<body>
+<div class="demo">Sample project: Crumb &amp; Crust is a fictional bakery. <a href="index.html">Back to portfolio</a></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">Crumb &amp; Crust</div>
+    <ul><li><a href="#menu">Menu</a></li><li><a href="#about">About</a></li><li><a href="#order">Order</a></li></ul>
+    <a class="btn" href="#order">Order ahead</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <h1>Bread baked before the city wakes up.</h1>
+      <p>Sourdough, butter croissants and celebration cakes, made by hand every morning from 4 am. Pick up warm or order a cake for your weekend.</p>
+      <div class="actions"><a class="btn" href="#menu">See today's menu</a><a class="btn ghost" href="#order">Custom cake enquiry</a></div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Illustration of fresh bread rolls"></div>
+  </div>
+</div>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="section-title"><h2>Today's favourites</h2><p>Baked fresh daily. Prices in rupees.</p></div>
+    <div class="menu">
+      <div class="item"><h3>Country sourdough <span>&#8377;220</span></h3><p>36-hour fermented loaf with a crackly crust and soft, open crumb.</p></div>
+      <div class="item"><h3>Butter croissant <span>&#8377;90</span></h3><p>Laminated by hand with French-style butter, 27 flaky layers.</p></div>
+      <div class="item"><h3>Cinnamon roll <span>&#8377;110</span></h3><p>Brown sugar swirl, cream cheese glaze, best eaten warm.</p></div>
+      <div class="item"><h3>Multigrain loaf <span>&#8377;180</span></h3><p>Oats, flax and sunflower seeds. No refined sugar.</p></div>
+      <div class="item"><h3>Chocolate truffle cake <span>&#8377;850</span></h3><p>Half kilo, dark chocolate ganache. Order a day ahead.</p></div>
+      <div class="item"><h3>Garlic focaccia <span>&#8377;160</span></h3><p>Olive oil, roasted garlic and rosemary from our garden.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip" id="about">
+  <div class="wrap features">
+    <div><strong>4 am</strong>Ovens on every day</div>
+    <div><strong>0</strong>Preservatives, ever</div>
+    <div><strong>1,200+</strong>Cakes delivered last year</div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap order">
+    <div class="info">
+      <h2 style="font-size:36px;margin-bottom:18px">Order ahead or visit</h2>
+      <p><strong>Address:</strong> 14 Baker's Lane, Koregaon Park, Pune</p>
+      <p><strong>Hours:</strong> Tue to Sun, 7 am to 8 pm. Closed Mondays.</p>
+      <p><strong>Phone:</strong> +91 00000 00000 (sample)</p>
+      <p>Cake orders need 24 hours' notice. Tell us the size, flavour and message, and we'll confirm by phone.</p>
+    </div>
+    <form onsubmit="event.preventDefault(); this.querySelector('.thanks').style.display='block'; this.reset();">
+      <div><label for="n">Your name</label><input id="n" required></div>
+      <div><label for="p">Phone</label><input id="p" type="tel" required></div>
+      <div><label for="t">What would you like?</label>
+        <select id="t"><option>Custom cake</option><option>Bread order</option><option>Party platter</option></select></div>
+      <div><label for="m">Details</label><textarea id="m" rows="3" placeholder="Date, size, flavour..."></textarea></div>
+      <button class="btn" type="submit">Send enquiry</button>
+      <p class="thanks">Thanks! (Demo form: nothing is sent.)</p>
+    </form>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>&copy; Crumb &amp; Crust (fictional)</span><span>Design and build: Ajay G.</span></div></footer>
+</body>
+</html>
